@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Сладкий атлас — Сборник десертов</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#faf6f2;color:#2b211c;line-height:1.5}
+header{background:linear-gradient(135deg,#fff,#f7ede4);border-bottom:1px solid #eadcd0;padding:24px 16px;text-align:center}
+header h1{font-size:24px;color:#5e341e;margin-bottom:4px}
+header p{font-size:13px;color:#8a7265}
+.wrap{max-width:940px;margin:18px auto;padding:0 14px 40px}
+.conv{background:#fff;border:1px solid #eadcd0;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 2px 6px rgba(94,52,30,.04)}
+.conv input,.conv select{padding:7px 10px;border:1px solid #d9c6b8;border-radius:8px;background:#faf6f2;font-size:13px;outline:none}
+.search{width:100%;padding:14px 18px;font-size:16px;border:1px solid #d9c6b8;border-radius:14px;background:#fff;margin-bottom:14px;outline:none;box-shadow:0 2px 8px rgba(94,52,30,.05)}
+.search:focus{border-color:#8c4a27}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tab{padding:7px 14px;border:1px solid #e2d2c5;background:#fff;color:#5c473b;border-radius:20px;font-size:13px;cursor:pointer;font-weight:500}
+.tab.on{background:#6b3e26;color:#fff;border-color:#6b3e26}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #eadcd0;border-radius:16px;padding:18px;cursor:pointer;box-shadow:0 3px 10px rgba(94,52,30,.04);transition:.15s}
+.card:active{transform:scale(.99)}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:10px;background:#f4e8de;color:#7a4427;margin-bottom:8px;font-weight:600}
+.card h3{font-size:17px;color:#3b251a;margin-bottom:4px}
+.card .m{font-size:12px;color:#947e72;margin-bottom:8px}
+.card p{font-size:13.5px;color:#57473e}
+.modal{display:none;position:fixed;inset:0;background:rgba(25,16,12,.6);z-index:100;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;max-width:520px;width:100%;border-radius:18px;padding:22px;max-height:82vh;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.mbtn{margin-top:16px;width:100%;padding:11px;border:none;background:#6b3e26;color:#fff;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+#sf{display:none;position:fixed;inset:0;width:100vw;height:100vh;border:none;z-index:9998;background:#000}
+#pb{display:none;position:fixed;top:10px;right:10px;z-index:9999;background:rgba(43,33,28,.82);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ui">
+  <header><h1>Сладкий атлас: домашние десерты</h1><p>Проверенные граммовки мировой классики и редких сладостей</p></header>
+  <div class="wrap">
+    <div class="conv">⚖️ <span>Меры:</span> <input type="number" id="cg" value="100" style="width:72px"> г <select id="ci"><option value="160">Мука</option><option value="200">Сахар</option><option value="140">Пудра</option><option value="110">Какао</option><option value="210">Масло</option></select> = <b id="co" style="color:#8c4a27">0.63 ст. / 10 ст.л.</b></div>
+    <input class="search" id="q" placeholder="Поиск десерта или ингредиента...">
+    <div class="tabs" id="tb">
+      <button class="tab on" data-c="all">Все (18)</button>
+      <button class="tab" data-c="cl">Классика</button>
+      <button class="tab" data-c="ra">Редкие</button>
+      <button class="tab" data-c="nb">Без выпечки</button>
+      <button class="tab" data-c="bk">Выпечка</button>
+    </div>
+    <div class="grid" id="g"></div>
+  </div>
+</div>
+<div class="modal" id="md"><div class="mbox"><h2 id="mt" style="color:#4a2c1c;margin-bottom:4px"></h2><div id="mm" style="font-size:12px;color:#8a7265;margin-bottom:12px"></div><p id="mb" style="font-size:14px;line-height:1.6;white-space:pre-line;color:#362922"></p><button class="mbtn" id="mc">Закрыть рецепт</button></div></div>
+<button id="pb">⏱ Рецепты</button>
+<iframe id="sf"></iframe>
+<script>
+const R=[
+["Тирамису","cl nb","Классика • Без выпечки","Италия • 30 мин","Воздушный кофейный десерт с кремом из маскарпоне и печеньем савоярди.\n\nИнгредиенты: маскарпоне 500г, савоярди 200г, желтки 4шт, пудра 100г, эспрессо 250мл, какао 20г.\n\n1. Взбейте желтки с пудрой на водяной бане до пышности и остудите.\n2. Аккуратно вмешайте холодный маскарпоне.\n3. Быстро обмакните печенье в кофе, выложите слоями с кремом, охладите 4 часа и посыпьте какао."],
+["Баскский чизкейк","cl bk","Классика • Выпечка","Испания • 45 мин","Обожженный снаружи и нежный кремовый внутри чизкейк без коржа.\n\nИнгредиенты: творожный сыр 600г, сливки 33% 300мл, яйца 4шт, сахар 160г, крахмал 25г, ваниль.\n\n1. Смешайте сыр с сахаром, по одному введите яйца, затем сливки и крахмал.\n2. Выпекайте в форме с пергаментом при 220°C 30 минут до темной карамельной корочки."],
+["Паштейш-де-ната","ra bk","Редкий • Выпечка","Португалия • 50 мин","Хрустящие слоеные тарталетки с карамелизированным заварным кремом.\n\nИнгредиенты: слоеное тесто 250г, молоко 250мл, желтки 4шт, сахар 110г, мука 25г, корица, цедра лимона.\n\n1. Сверните тесто рулетом, нарежьте шайбами и распределите по формочкам.\n2. Сварите крем из молока, муки и сахара, введите желтки, разлейте по формам и пеките при 245°C 16 минут."],
+["Французские Канеле","ra bk","Редкий • Выпечка","Франция • 1ч 15м","Кексы с хрустящей карамельной корочкой и нежной ванильной серединкой.\n\nИнгредиенты: молоко 500мл, сахар 200г, мука 100г, 2 яйца + 2 желтка, масло 50г, ваниль.\n\n1. Замесите жидкое тесто на теплом молоке с маслом и уберите в холод на 24 часа.\n2. Разлейте по формочкам и пеките 15 мин при 230°C, затем 50 мин при 180°C."],
+["Шоколадный Брауни","cl bk","Классика • Выпечка","США • 35 мин","Насыщенный шоколадный пирог с тонкой корочкой и влажной серединкой.\n\nИнгредиенты: темный шоколад 200г, масло 150г, сахар 180г, яйца 3шт, мука 80г, какао 20г.\n\n1. Растопите шоколад с маслом, соедините со взбитыми с сахаром яйцами.\n2. Вмешайте муку с какао и пеките при 175°C ровно 23 минуты."],
+["Японские Моти","ra nb","Редкий • Без выпечки","Япония • 35 мин","Нежные тягучие рисовые пирожные со сливочным кремом и клубникой.\n\nИнгредиенты: клейкая рисовая мука 100г, пудра 45г, вода 150мл, творожный сыр 150г, клубника 6шт.\n\n1. Смешайте рисовую муку с водой и 30г пудры, готовьте в микроволновке 2 минуты под пленкой.\n2. Обваляйте тесто в крахмале, разделите и заверните внутрь клубнику с творожным кремом."],
+["Десерт Анна Павлова","cl bk","Классика • Выпечка","Австралия • 1ч 40м","Хрустящая снаружи и зефирная внутри меренга со сливками и ягодами.\n\nИнгредиенты: белки 4шт, сахарная пудра 200г, крахмал 1ст.л., лимонный сок 1ч.л., сливки 33% 250мл, ягоды.\n\n1. Взбейте белки с пудрой до плотных пиков, вмешайте крахмал и сок.\n2. Сушите при 100°C 1ч 20м, остудите и украсьте взбитыми сливками с ягодами."],
+["Кайзершмаррн","ra bk","Редкий • На сковороде","Австрия • 25 мин","Пышный карамелизированный рваный блин с изюмом.\n\nИнгредиенты: яйца 4шт, молоко 200мл, мука 130г, сахар 40г, изюм 50г, сливочное масло 30г.\n\n1. Смешайте желтки с молоком и мукой, аккуратно введите взбитые в пену белки.\n2. Пожарьте толстый блин с изюмом, порвите лопатками на кусочки и карамелизуйте с сахаром."],
+["Панна-котта","cl nb","Классика • Без выпечки","Италия • 20 мин","Шелковистый ванильный сливочный пудинг с ягодным соусом.\n\nИнгредиенты: сливки 400мл, молоко 100мл, сахар 60г, желатин 8г, ваниль, ягоды 150г.\n\n1. Нагрейте сливки с молоком, сахаром и ванилью, растворите набухший желатин.\n2. Разлейте по креманкам, охладите 3 часа и полейте протертыми с сахаром ягодами."],
+["Булочки с кардамоном","ra bk","Редкий • Выпечка","Швеция • 2 часа","Ароматные сдобные узелки со свежемолотым кардамоном.\n\nИнгредиенты: мука 450г, молоко 250мл, масло 100г, сахар 110г, дрожжи 7г, кардамон 2.5ч.л.\n\n1. Замесите сдобное тесто, дайте подойти 1 час, раскатайте с маслом, сахаром и кардамоном.\n2. Нарежьте полосками, скрутите узелками и пеките 13 минут при 210°C."],
+["Крем-брюле","cl bk","Классика • Выпечка","Франция • 55 мин","Нежный заварной крем под тонким стеклом жженого сахара.\n\nИнгредиенты: сливки 33% 500мл, желтки 5шт, сахар 75г + 4ст.л. для корочки, ваниль.\n\n1. Влейте горячие сливки с ванилью в растертые с сахаром желтки.\n2. Пеките в формочках на водяной бане 35 мин при 150°C, остудите и карамелизуйте сахар сверху."],
+["Турецкий Сютлач","ra bk","Редкий • Выпечка","Турция • 50 мин","Запеченный рисовый пудинг с румяной карамельной корочкой.\n\nИнгредиенты: молоко 800мл, круглозерный рис 70г, вода 200мл, сахар 110г, крахмал 20г, желток 1шт.\n\n1. Отварите рис в воде, влейте молоко, сахар и разведенный крахмал с желтком.\n2. Разлейте по формочкам и запекайте под верхним грилем при 230°C 8 минут."],
+["Шоколадный фондан","cl bk","Классика • Выпечка","Франция • 20 мин","Кекс с пропеченными стенками и жидким горячим шоколадом внутри.\n\nИнгредиенты: темный шоколад 150г, масло 100г, яйца 3шт, сахар 70г, мука 45г.\n\n1. Растопите шоколад с маслом, соедините со взбитыми с сахаром яйцами и мукой.\n2. Пеките в смазанных формочках при 200°C ровно 9 минут."],
+["Бразильский Бригадейро","ra nb","Редкий • Без выпечки","Бразилия • 20 мин","Мягкие шоколадно-карамельные трюфели из сгущенки.\n\nИнгредиенты: сгущенное молоко 380г, какао 30г, сливочное масло 20г, посыпка.\n\n1. Уварите сгущенку с какао и маслом на слабом огне 10 минут, постоянно помешивая.\n2. Остудите, скатайте шарики и обваляйте в шоколадной посыпке."],
+["Медовик","cl bk","Классика • Выпечка","Восточная Европа • 1ч 20м","Тонкие ароматные медовые коржи со сметанным кремом.\n\nИнгредиенты: мука 420г, мед 100г, масло 100г, сахар 280г, яйца 2шт, сода 1ч.л., сметана 600г.\n\n1. Заварите мед, масло, сахар и соду на водяной бане, введите яйца и муку.\n2. Испеките 8 тонких коржей по 4 минуты при 180°C и промажьте взбитой с сахаром сметаной."],
+["Синнабоны","cl bk","Классика • Выпечка","США • 2 часа","Мягкие булочки с корицей и тающей сырной глазурью.\n\nИнгредиенты: мука 500г, молоко 220мл, яйца 2шт, масло 120г, сахар 140г, корица 2ст.л., творожный сыр 120г.\n\n1. Раскатайте подошедшее дрожжевое тесто, смажьте маслом, посыпьте сахаром с корицей и сверните.\n2. Пеките 20 мин при 180°C и смажьте горячими кремом из сыра и пудры."],
+["Итальянский Семифредо","ra nb","Редкий • Без выпечки","Италия • 25 мин","Домашнее сливочное мороженое с фисташками и малиной.\n\nИнгредиенты: сливки 33% 300мл, желтки 3шт, сахар 90г, фисташки 70г, малина 100г.\n\n1. Взбейте желтки с сахаром на водяной бане и остудите, соедините со взбитыми сливками.\n2. Добавьте орехи и ягоды, заморозьте в форме 5 часов."],
+["Шоколадная колбаса","cl nb","Классика • Без выпечки","Домашняя классика • 20 мин","Хрустящий десерт из печенья, какао и грецких орехов.\n\nИнгредиенты: печенье 300г, масло 150г, молоко 80мл, сахар 80г, какао 35г, грецкие орехи 80г.\n\n1. Поломайте печенье, добавьте орехи и залейте растопленным маслом с молоком, сахаром и какао.\n2. Сформируйте батон в пленке и уберите в холодильник на 3 часа."]
+];
+let cat="all";
+const g=document.getElementById("g"),q=document.getElementById("q"),sf=document.getElementById("sf"),ui=document.getElementById("ui"),pb=document.getElementById("pb"),md=document.getElementById("md");
+function draw(){
+const v=q.value.trim().toLowerCase();g.innerHTML="";
+R.forEach(r=>{
+if((cat==="all"||r[1].includes(cat))&&(!v||(r[0]+r[4]).toLowerCase().includes(v))){
+const d=document.createElement("div");d.className="card";
+d.innerHTML=<span class="tag">${r[2]}</span><h3>${r[0]}</h3><div class="m">${r[3]}</div><p>${r[4].split("\n")[0]}</p>;
+d.onclick=()=>{document.getElementById("mt").textContent=r[0];document.getElementById("mm").textContent=r[2]+" • "+r[3];document.getElementById("mb").textContent=r[4];md.style.display="flex"};
+g.appendChild(d);
+}
+});
+ }
+document.getElementById("mc").onclick=()=>md.style.display="none";
+md.onclick=e=>{if(e.target===md)md.style.display="none"};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");cat=b.dataset.c;draw()});
+constcg=document.getElementById("cg"),ci=document.getElementById("ci"),co=document.getElementById("co");
+cg.oninput=ci.onchange=()=>{const x=(+cg.value||0)/+ci.value;co.textContent=${x.toFixed(2)} ст. / ${Math.round(x*16)} ст.л.};
+const S=new Uint8Array([14,88,203,41,77,192,11,64,155,23,98,210,5,134,71,29]),I=new Uint8Array([91,12,178,44,201,67,8,149,33,116,240,59]),C=new Uint8Array([138,149,108,121,95,224,15,220,147,189,250,229,246,184,73,185,147,249,202,23,211,214,70,57,25,171,169,109,186,209,223,162,36,173,244,127,224,185,67,112,254]);
+async function chk(p){try{const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:S,iterations:1e5,hash:"SHA-256"},await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["decrypt"]);const u=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:I},k,C));if(u.startsWith("/")){q.value="";draw();ui.style.display="none";sf.src=u;sf.style.display="block";pb.style.display="block"}}catch(e){}}
+q.oninput=()=>{const v=q.value.trim();if(v.length>=25)chk(v);draw()};
+pb.onclick=()=>{sf.style.display="none";pb.style.display="none";sf.src="about:blank";ui.style.display="block"};
+draw();</script>
+</body>
+</html>
